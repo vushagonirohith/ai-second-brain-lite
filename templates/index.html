@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>AI Second Brain</title>
+</head>
+<body>
+
+<h2>AI Second Brain (Grok)</h2>
+
+<!-- Chat -->
+<div id="chat"></div>
+
+<input id="msg" placeholder="Type message..." />
+<button onclick="send()">Send</button>
+
+<hr>
+
+<!-- Memory Editor -->
+<h3>Memory JSON</h3>
+<textarea id="memory" rows="15" cols="80"></textarea><br>
+
+<button onclick="loadMemory()">Load Memory</button>
+<button onclick="saveMemory()">Save Memory</button>
+<button onclick="resetMemory()">Reset Memory</button>
+
+<hr>
+
+<!-- Add Note -->
+<input id="note" placeholder="Add note..." />
+<button onclick="addNote()">Add Note</button>
+
+<script>
+async function send() {
+  const msg = document.getElementById("msg").value;
+
+  const res = await fetch("/chat", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({message: msg})
+  });
+
+  const data = await res.json();
+
+  document.getElementById("chat").innerHTML += 
+    "<p><b>You:</b> " + msg + "</p>" +
+    "<p><b>AI:</b> " + data.reply + "</p>";
+}
+
+async function loadMemory() {
+  const res = await fetch("/memory");
+  const data = await res.json();
+  document.getElementById("memory").value = JSON.stringify(data, null, 2);
+}
+
+async function saveMemory() {
+  const mem = JSON.parse(document.getElementById("memory").value);
+
+  await fetch("/memory", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify(mem)
+  });
+
+  alert("Memory saved!");
+}
+
+async function resetMemory() {
+  await fetch("/memory/reset", {method: "POST"});
+  loadMemory();
+}
+
+async function addNote() {
+  const text = document.getElementById("note").value;
+
+  await fetch("/memory/add_note", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({text})
+  });
+
+  loadMemory();
+}
+</script>
+
+</body>
+</html>
